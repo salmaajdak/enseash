@@ -1,57 +1,120 @@
 #include <unistd.h>
 #include <sys/wait.h>
+#include <string.h>
 #include <errno.h>
+#include <stdlib.h>
 
 #define BUFFER_SIZE 1024
+#define EXEC_ERROR 127
 
-int main(void)
+int display(int fd, const char *message)
 {
-    const char welcome[] =
-        "Bienvenue dans le Shell ENSEA.\n"
-        "Pour quitter, tapez 'exit'.\n";
-    const char prompt[] = "enseash % ";
-    const char error[] = "Impossible d'executer la commande.\n";
-    char command[BUFFER_SIZE];
+    size_t length = strnlen(message, BUFFER_SIZE);
 
-    write(STDOUT_FILENO, welcome, sizeof(welcome) - 1);
+    while (length > 0) {
+        ssize_t count = write(fd, message, length); // Write the remaining characters.
 
-    while (1) {
-        write(STDOUT_FILENO, prompt, sizeof(prompt) - 1);
-
-        ssize_t length = read(STDIN_FILENO, command,
-                              sizeof(command) - 1);
-        if (length == 0)
-            break;
-        if (length < 0) {
-            if (errno == EINTR)
-                continue;
-            return 1;
-        }
-
-        command[length] = '\0';
-        if (command[length - 1] == '\n')
-            command[length - 1] = '\0';
-        if (command[0] == '\0')
+        if (count < 0 && errno == EINTR)
             continue;
+        if (count <= 0)
+            return -1;
 
-        pid_t child = fork();
-
-        if (child == 0) {
-            execlp(command, command, (char *)NULL);
-            write(STDERR_FILENO, error, sizeof(error) - 1);
-            _exit(127);
-        }
-        if (child < 0) {
-            write(STDERR_FILENO, "fork failed\n",
-                  sizeof("fork failed\n") - 1);
-            continue;
-        }
-
-        while (waitpid(child, NULL, 0) < 0) {
-            if (errno != EINTR)
-                break;
-        }
+        message += count;
+        length -= (size_t)count;
     }
 
     return 0;
+}
+
+int read_command(char *command)
+{
+    size_t length = 0;
+    char character;
+    ssize_t count;
+
+    while (1) {
+        count = read(STDIN_FILENO, &character, 1); // Read one character.
+
+        if (count < 0 && errno == EINTR)
+            continue;
+        if (count < 0)
+            return -1;
+        if (count == 0 || character == '\n')
+            break;
+        if (length == BUFFER_SIZE - 1)
+            return -1;
+
+        command[length++] = character;
+    }
+
+    command[length] = '\0'; // Mark the end of the string.
+    return count == 0 && length == 0 ? 0 : 1;
+}
+
+int execute_command(const char *command)
+{
+    pid_t child = fork(); // Create a child process.
+
+    if (child < 0)
+        return -1;
+
+    if (child == 0) {
+        execlp(command, command, (char *)NULL); // Execute the command in the child.
+
+        if (display(STDERR_FILENO, "Cannot execute command\n") < 0)
+            _exit(EXIT_FAILURE);
+
+        _exit(EXEC_ERROR); // Reached only if execution failed.
+    }
+
+    while (waitpid(child, NULL, 0) < 0) { // Wait for the child to finish.
+        if (errno != EINTR)
+            return -1;
+    }
+
+    return 0;
+}
+
+int main(void)
+{
+    char command[BUFFER_SIZE];
+
+    if (display(STDOUT_FILENO,
+                "Bienvenue dans le Shell ENSEA.\n"
+                "Pour quitter, tapez 'exit'.\n") < 0)
+        return EXIT_FAILURE;
+
+    while (1) {
+        if (display(STDOUT_FILENO, "enseash % ") < 0)
+            return EXIT_FAILURE;
+
+        int result = read_command(command);
+
+        if (result < 0) {
+            if (display(STDERR_FILENO,
+                        "Input error or command too long\n") < 0)
+                return EXIT_FAILURE;
+
+            return EXIT_FAILURE;
+        }
+
+        if (result == 0 ||
+            strncmp(command, "exit", sizeof("exit")) == 0)
+            break; // Stop on Ctrl+D or exit.
+
+        if (command[0] == '\0')
+            continue; // Ignore empty lines.
+
+        if (execute_command(command) < 0) {
+            if (display(STDERR_FILENO, "Process error\n") < 0)
+                return EXIT_FAILURE;
+
+            return EXIT_FAILURE;
+        }
+    }
+
+    if (display(STDOUT_FILENO, "Bye bye...\n") < 0)
+        return EXIT_FAILURE;
+
+    return EXIT_SUCCESS;
 }
