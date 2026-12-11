@@ -53,7 +53,7 @@ int read_command(char *command)
 
 int execute_command(const char *command)
 {
-    pid_t child = fork(); // Create a child process.
+    pid_t child = fork(); // Create a child process
 
     if (child < 0)
         return -1;
