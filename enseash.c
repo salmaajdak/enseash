@@ -12,7 +12,7 @@ int display(int fd, const char *message)
     size_t length = strnlen(message, BUFFER_SIZE);
 
     while (length > 0) {
-        ssize_t count = write(fd, message, length); 
+        ssize_t count = write(fd, message, length); // Write the remaining characters.
 
         if (count < 0 && errno == EINTR)
             continue;
@@ -33,7 +33,7 @@ int read_command(char *command)
     ssize_t count;
 
     while (1) {
-        count = read(STDIN_FILENO, &character, 1);
+        count = read(STDIN_FILENO, &character, 1); // Read one character.
 
         if (count < 0 && errno == EINTR)
             continue;
@@ -47,7 +47,7 @@ int read_command(char *command)
         command[length++] = character;
     }
 
-    command[length] = '\0'; // Mark the end of the string
+    command[length] = '\0'; // Mark the end of the string.
     return count == 0 && length == 0 ? 0 : 1;
 }
 
@@ -59,15 +59,15 @@ int execute_command(const char *command)
         return -1;
 
     if (child == 0) {
-        execlp(command, command, (char *)NULL); // Execute the command in the child
+        execlp(command, command, (char *)NULL); // Execute the command in the child.
 
         if (display(STDERR_FILENO, "Cannot execute command\n") < 0)
             _exit(EXIT_FAILURE);
 
-        _exit(EXEC_ERROR);
+        _exit(EXEC_ERROR); // Reached only if execution failed.
     }
 
-    while (waitpid(child, NULL, 0) < 0) { // Wait for the child to finish
+    while (waitpid(child, NULL, 0) < 0) { // Wait for the child to finish.
         if (errno != EINTR)
             return -1;
     }
@@ -98,11 +98,12 @@ int main(void)
             return EXIT_FAILURE;
         }
 
-        if (result == 0)
-            break; // Stop at the end of standard input.
+        if (result == 0 ||
+            strncmp(command, "exit", sizeof("exit")) == 0)
+            break; // Stop on Ctrl+D or exit.
 
         if (command[0] == '\0')
-            continue; // Ignore empty lines
+            continue; // Ignore empty lines.
 
         if (execute_command(command) < 0) {
             if (display(STDERR_FILENO, "Process error\n") < 0)
@@ -111,6 +112,9 @@ int main(void)
             return EXIT_FAILURE;
         }
     }
+
+    if (display(STDOUT_FILENO, "Bye bye...\n") < 0)
+        return EXIT_FAILURE;
 
     return EXIT_SUCCESS;
 }
