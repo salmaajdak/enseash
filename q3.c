@@ -12,7 +12,7 @@ int display(int fd, const char *message)
     size_t length = strnlen(message, BUFFER_SIZE);
 
     while (length > 0) {
-        ssize_t count = write(fd, message, length); // Write the remaining characters.
+        ssize_t count = write(fd, message, length);
 
         if (count < 0 && errno == EINTR)
             continue;
@@ -33,7 +33,7 @@ int read_command(char *command)
     ssize_t count;
 
     while (1) {
-        count = read(STDIN_FILENO, &character, 1); // Read one character.
+        count = read(STDIN_FILENO, &character, 1); // Read one character
 
         if (count < 0 && errno == EINTR)
             continue;
@@ -47,7 +47,7 @@ int read_command(char *command)
         command[length++] = character;
     }
 
-    command[length] = '\0'; // Mark the end of the string.
+    command[length] = '\0'; // Mark the end of the string
     return count == 0 && length == 0 ? 0 : 1;
 }
 
@@ -59,15 +59,15 @@ int execute_command(const char *command)
         return -1;
 
     if (child == 0) {
-        execlp(command, command, (char *)NULL); // Execute the command in the child.
+        execlp(command, command, (char *)NULL); // Execute the command in the child
 
         if (display(STDERR_FILENO, "Cannot execute command\n") < 0)
             _exit(EXIT_FAILURE);
 
-        _exit(EXEC_ERROR); // Reached only if execution failed.
+        _exit(EXEC_ERROR); // Reached only if execution failed
     }
 
-    while (waitpid(child, NULL, 0) < 0) { // Wait for the child to finish.
+    while (waitpid(child, NULL, 0) < 0) { // Wait for the child to finish
         if (errno != EINTR)
             return -1;
     }
