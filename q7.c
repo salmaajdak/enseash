@@ -67,7 +67,7 @@ int display_number(unsigned long long number)
 
     digits[position] = '\0';
 
-    do { /* Generate at least one digit, including for zero. */
+    do { /* Generate at least one digit, including for zero */
         digits[--position] = (char)('0' + number % DECIMAL_BASE);
         number /= DECIMAL_BASE;
     } while (number > 0);
@@ -78,23 +78,23 @@ int display_number(unsigned long long number)
 /*
  * Display the prompt with the previous command's result and duration.
  * Input: status, an encoded waitpid result or NO_STATUS;
- *        elapsed_ms, the command duration in milliseconds.
- * Output: the prompt is written to standard output.
- * Return: 0 on success, -1 for an invalid status or a write failure.
+ *        elapsed_ms, the command duration in milliseconds
+ * Output: the prompt is written to standard output
+ * Return: 0 on success, -1 for an invalid status or a write failure
  */
 int display_prompt(int status, unsigned long long elapsed_ms)
 {
     const char *type;
     unsigned int value;
 
-    if (status == NO_STATUS) { /* The first prompt has no previous result. */
+    if (status == NO_STATUS) { /* The first prompt has no previous result */
         return display(STDOUT_FILENO, "enseash % ");
     }
 
-    if (WIFEXITED(status)) { /* Decode a normal termination. */
+    if (WIFEXITED(status)) { /* Decode a normal termination */
         type = "exit:";
         value = (unsigned int)WEXITSTATUS(status);
-    } else if (WIFSIGNALED(status)) { /* Decode a termination caused by a signal. */
+    } else if (WIFSIGNALED(status)) { /* Decode a termination caused by a signal */
         type = "sign:";
         value = (unsigned int)WTERMSIG(status);
     } else { /* Only terminated child processes are expected */
