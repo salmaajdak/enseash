@@ -197,4 +197,4 @@ Le premier programme d'un pipeline en arrière-plan lit `/dev/null` lorsqu'aucun
 
 ## Bilan
 
-Ce TP met en pratique la création et le remplacement de processus, la récupération de leurs états, la mesure des temps, la manipulation des descripteurs de fichiers et la communication par tubes. La dernière étape dissocie le lancement d'un programme et l'attente de sa terminaison tout en conservant le suivi des processus childs.
+Ce TP met en pratique la création et le remplacement de processus, la récupération de leurs états, la mesure des temps et la manipulation des descripteurs de fichiers et la communication par tubes. La dernière étape dissocie le lancement d'un programme et l'attente de sa terminaison tout en conservant le suivi des processus childs.
