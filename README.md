@@ -4,7 +4,6 @@ Salma Ajdakar
 
 Projet réalisé individuellement
 
-**Dépôt public :** https://github.com/salmaajdak/enseash
 
 ## Objectif
 
