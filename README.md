@@ -7,7 +7,7 @@ Projet réalisé individuellement
 
 ## Objectif
 
-Ce TP consiste à construire progressivement un mini-shell en C. Il lit des commandes, crée les processus nécessaires à leur exécution et affiche leur résultat de terminaison. Les questions successives ajoutent les arguments, les redirections, les tubes et l'exécution en arrière-plan.
+Ce TP consiste à construire progressivement un mini-shell en C. Il lit des commandes crée les processus nécessaires à leur exécution et affiche leur résultat de terminaison. Les questions successives ajoutent les arguments, les redirections, les tubes et l'exécution en arrière-plan.
 
 ## Environnement et organisation
 
